@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Merry Christmas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body { height: 100%; }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      font-family: 'Nunito', 'Segoe UI', sans-serif;
+      color: #f6f0e6;
+      background:
+        radial-gradient(900px 480px at 50% -10%, rgba(80, 130, 190, 0.35), transparent 55%),
+        radial-gradient(700px 400px at 50% 120%, rgba(18, 70, 48, 0.55), transparent 50%),
+        #071018;
+      user-select: none;
+    }
+
+    #snow {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hud, #field, #intro, #letter { position: relative; z-index: 1; }
+
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      padding: 14px 16px 6px;
+    }
+
+    .brand {
+      font-family: 'Great Vibes', Georgia, serif;
+      font-size: 1.8rem;
+      line-height: 1;
+    }
+
+    .stats {
+      display: flex;
+      gap: 14px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .stats span { color: rgba(246, 240, 230, 0.62); font-weight: 700; margin-right: 4px; }
+
+    .hud-actions { display: flex; gap: 8px; }
+
+    .text-btn, .gold-btn {
+      border: 0;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .text-btn {
+      background: transparent;
+      color: #f6f0e6;
+      border: 1px solid rgba(246, 240, 230, 0.28);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+    }
+
+    .text-btn:hover { border-color: #f0c96a; color: #f0c96a; }
+
+    #bg-tree,
+    #bg-tree * { pointer-events: none; }
+
+    #bg-tree {
+      --lit: 0;
+      position: absolute;
+      z-index: 0;
+      left: 50%;
+      bottom: 10px;
+      width: min(440px, 88%);
+      height: 94%;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .bg-star {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      z-index: 2;
+      transform: translateX(-50%);
+      font-size: clamp(1.8rem, 5vw, 2.8rem);
+      line-height: 1;
+      color: rgba(255, 214, 106, calc(0.18 + var(--lit) * 0.82));
+      text-shadow: 0 0 calc(var(--lit) * 26px) rgba(255, 214, 106, var(--lit));
+    }
+
+    #bg-tree.full .bg-star { animation: twinkle 1.1s ease infinite; }
+
+    .bg-tier {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      clip-path: polygon(50% 0, 100% 100%, 0 100%);
+      background: linear-gradient(#1d7348, #0d3b28);
+      filter: drop-shadow(0 0 calc(var(--lit) * 16px) rgba(255, 214, 120, calc(var(--lit) * 0.7)));
+    }
+
+    .tier-a { top: 9%; width: 32%; height: 22%; }
+    .tier-b { top: 25%; width: 52%; height: 26%; }
+    .tier-c { top: 44%; width: 72%; height: 26%; }
+    .tier-d { top: 62%; width: 92%; height: 26%; }
+
+    .bg-trunk {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      width: 12%;
+      height: 11%;
+      transform: translateX(-50%);
+      background: linear-gradient(#8a5a34, #5c3a22);
+      border-radius: 4px 4px 0 0;
+    }
+
+    #bg-tree .bulb {
+      position: absolute;
+      z-index: 2;
+      width: 16px;
+      height: 16px;
+      margin: -8px 0 0 -8px;
+      border-radius: 50%;
+      background: rgba(6, 16, 12, 0.45);
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.16);
+      transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+    }
+
+    #bg-tree .bulb.on { transform: scale(1.15); }
+    #bg-tree .bulb.on:nth-child(3n + 1) { background: #ffd76a; box-shadow: 0 0 14px #ffd76a; }
+    #bg-tree .bulb.on:nth-child(3n + 2) { background: #ff5d6c; box-shadow: 0 0 14px #ff5d6c; }
+    #bg-tree .bulb.on:nth-child(3n) { background: #79d0ff; box-shadow: 0 0 14px #79d0ff; }
+
+    #bg-tree .bulb:nth-child(1) { left: 50%; top: 20%; }
+    #bg-tree .bulb:nth-child(2) { left: 40%; top: 30%; }
+    #bg-tree .bulb:nth-child(3) { left: 61%; top: 31%; }
+    #bg-tree .bulb:nth-child(4) { left: 32%; top: 43%; }
+    #bg-tree .bulb:nth-child(5) { left: 50%; top: 40%; }
+    #bg-tree .bulb:nth-child(6) { left: 68%; top: 45%; }
+    #bg-tree .bulb:nth-child(7) { left: 24%; top: 58%; }
+    #bg-tree .bulb:nth-child(8) { left: 40%; top: 56%; }
+    #bg-tree .bulb:nth-child(9) { left: 58%; top: 60%; }
+    #bg-tree .bulb:nth-child(10) { left: 76%; top: 57%; }
+    #bg-tree .bulb:nth-child(11) { left: 34%; top: 74%; }
+    #bg-tree .bulb:nth-child(12) { left: 66%; top: 76%; }
+
+    #hint {
+      text-align: center;
+      color: rgba(246, 240, 230, 0.7);
+      font-size: 0.92rem;
+      padding: 6px 16px 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    #field {
+      flex: 1;
+      position: relative;
+      margin: 8px 12px 12px;
+      border-radius: 22px;
+      overflow: hidden;
+      background: transparent;
+      border: 1px solid rgba(246, 240, 230, 0.08);
+      touch-action: none;
+    }
+
+    #field::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 84px;
+      background: linear-gradient(transparent, rgba(255, 255, 255, 0.16));
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    #field.shake { animation: shake 0.18s linear; }
+
+    @keyframes shake {
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .item {
+      position: absolute;
+      z-index: 2;
+      font-size: 2rem;
+      line-height: 1;
+      width: 42px;
+      text-align: center;
+    }
+
+    #catcher {
+      position: absolute;
+      z-index: 3;
+      bottom: 16px;
+      left: 0;
+      width: 118px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      font-size: 2.7rem;
+      line-height: 1;
+      filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.35));
+    }
+
+    #catcher.hit span { animation: bounce 0.18s ease; }
+
+    @keyframes bounce {
+      50% { transform: scale(1.15) translateY(-4px); }
+    }
+
+    .pop {
+      position: absolute;
+      z-index: 4;
+      color: #ffd76a;
+      font-weight: 800;
+      animation: rise 0.7s ease forwards;
+      pointer-events: none;
+    }
+
+    @keyframes rise {
+      to { transform: translateY(-28px); opacity: 0; }
+    }
+
+    #intro, #letter {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: grid;
+      place-items: center;
+      padding: 24px 16px;
+      background: rgba(7, 16, 24, 0.42);
+    }
+
+    #intro.closed, #letter { display: none; }
+    #letter.open {
+      display: grid;
+      align-items: start;
+      overflow: auto;
+      background: rgba(7, 16, 24, 0.55);
+    }
+
+    .card {
+      width: min(520px, 100%);
+      background: rgba(255, 248, 238, 0.96);
+      color: #2a2118;
+      border-radius: 28px;
+      padding: 32px 28px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    .card h2 {
+      font-family: 'Great Vibes', Georgia, serif;
+      font-size: clamp(2.8rem, 10vw, 4.4rem);
+      font-weight: 400;
+      line-height: 0.95;
+      color: #9d2c3a;
+    }
+
+    .card .sub {
+      margin: 12px 0 22px;
+      font-size: 1.05rem;
+      line-height: 1.45;
+    }
+
+    .gold-btn {
+      background: #9d2c3a;
+      color: #fff8ee;
+      border-radius: 999px;
+      padding: 12px 26px;
+      font-size: 1.05rem;
+    }
+
+    .gold-btn:hover { background: #7e2230; }
+
+    .tree {
+      width: 140px;
+      margin: 6px auto 8px;
+    }
+
+    .tree .star {
+      text-align: center;
+      color: #e0a825;
+      font-size: 1.4rem;
+      text-shadow: 0 0 12px rgba(224, 168, 37, 0.8);
+    }
+
+    .tier {
+      margin: 0 auto;
+      background: linear-gradient(#2f8f56, #1d6b40);
+      clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    }
+
+    .t1 { width: 70px; height: 42px; }
+    .t2 { width: 100px; height: 48px; margin-top: -12px; }
+    .t3 { width: 132px; height: 56px; margin-top: -14px; }
+    .trunk {
+      width: 18px;
+      height: 22px;
+      margin: 0 auto;
+      background: #6b4128;
+      border-radius: 0 0 4px 4px;
+    }
+
+    body.won .star { animation: twinkle 1.2s ease infinite; }
+
+    @keyframes twinkle {
+      50% { transform: scale(1.15); }
+    }
+
+    .wishes {
+      text-align: left;
+      margin: 8px 0 18px;
+      padding-left: 1.1rem;
+    }
+
+    .wishes li {
+      margin: 8px 0;
+      line-height: 1.45;
+    }
+
+    .note {
+      text-align: left;
+      background: #fff;
+      border: 1.5px dashed #e0b15a;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+
+    .note-label {
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #9d2c3a;
+      margin-bottom: 6px;
+    }
+
+    #my-message {
+      font-size: 1.08rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+
+    .letter-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .letter-actions .text-btn { color: #2a2118; }
+
+    @media (prefers-reduced-motion: reduce) {
+      #field.shake, #catcher.hit span, .pop, body.won .star { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow"></canvas>
+
+  <header class="hud">
+    <div class="brand">Merry Christmas</div>
+    <div class="stats">
+      <div><span>Lights</span><b id="lights">0</b>/12</div>
+      <div><span>Score</span><b id="score">0</b></div>
+      <div><span>Combo</span><b id="combo">x1</b></div>
+      <div><span>Best</span><b id="best">0</b></div>
+    </div>
+    <div class="hud-actions">
+      <button class="text-btn" id="mute" type="button">Sound on</button>
+      <a class="text-btn" href="Home.html">Main Menu</a>
+    </div>
+  </header>
+
+  <p id="hint">Move the sleigh. Mouse, finger, or arrow keys. Catch 12 lights. Coal only breaks the combo.</p>
+
+  <div id="field">
+    <div id="bg-tree" aria-hidden="true">
+      <div class="bg-star">★</div>
+      <div class="bg-tier tier-a"></div>
+      <div class="bg-tier tier-b"></div>
+      <div class="bg-tier tier-c"></div>
+      <div class="bg-tier tier-d"></div>
+      <div class="bg-trunk"></div>
+      <div id="bulbs"></div>
+    </div>
+    <div id="catcher"><span>🛷</span></div>
+  </div>
+
+  <section id="intro">
+    <div class="card">
+      <div class="tree" aria-hidden="true">
+        <div class="star">★</div>
+        <div class="tier t1"></div>
+        <div class="tier t2"></div>
+        <div class="tier t3"></div>
+        <div class="trunk"></div>
+      </div>
+      <h2>Merry Christmas</h2>
+      <p class="sub">The tree is dark. Catch the falling lights with the sleigh, and I will leave the wishes under it.</p>
+      <button class="gold-btn" id="start" type="button">Light the tree</button>
+    </div>
+  </section>
+
+  <!--
+    YOUR MESSAGE
+    Replace the text inside #my-message. It is the note that appears
+    after the tree is lit. The wishes above it can stay as they are.
+  -->
+  <section id="letter" aria-hidden="true">
+    <div class="card">
+      <div class="tree" aria-hidden="true">
+        <div class="star">★</div>
+        <div class="tier t1"></div>
+        <div class="tier t2"></div>
+        <div class="tier t3"></div>
+        <div class="trunk"></div>
+      </div>
+      <h2>Merry Christmas, Drashti</h2>
+      <p class="sub">The tree is lit. These are for you.</p>
+      <ul class="wishes">
+        <li>May this Christmas be warm in the ways that count: people close, a full plate, and nowhere you have to rush.</li>
+        <li>I hope the day is slow enough that you actually feel it.</li>
+        <li>May the year ahead be kind to you, and a little braver than the last.</li>
+        <li>You deserve a season that feels like a deep breath.</li>
+        <li>Merry Christmas. I'm glad it's you.</li>
+      </ul>
+      <div class="note">
+        <p class="note-label">A note from me</p>
+        <p id="my-message">Hey Gullu, I wish to Santa that you get anything to everything this year with the same smile always on your face. I have seen you growing a lot since last year and want to see you meeting the new highs in your life. Merry Christams. God Bless You my baccha!</p>
+      </div>
+      <div class="letter-actions">
+        <button class="gold-btn" id="again" type="button">Light it again</button>
+        <a class="text-btn" href="Home.html">Main Menu</a>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const LIGHTS_TO_WIN = 12;
+    const BEST_KEY = 'christmas-lights-best';
+
+    const field = document.getElementById('field');
+    const catcher = document.getElementById('catcher');
+    const lightsEl = document.getElementById('lights');
+    const scoreEl = document.getElementById('score');
+    const comboEl = document.getElementById('combo');
+    const bestEl = document.getElementById('best');
+    const bulbsEl = document.getElementById('bulbs');
+    const treeEl = document.getElementById('bg-tree');
+    const hint = document.getElementById('hint');
+    const intro = document.getElementById('intro');
+    const letter = document.getElementById('letter');
+    const muteBtn = document.getElementById('mute');
+
+    const kinds = {
+      bauble: { points: 10, light: true, glyphs: ['🔴', '🔵', '🟡', '🟢', '🟣'] },
+      star: { points: 25, light: true, glyphs: ['⭐'] },
+      gift: { points: 40, light: true, glyphs: ['🎁'] },
+      coal: { points: 0, light: false, glyphs: ['🪨'] }
+    };
+
+    let lights = 0;
+    let score = 0;
+    let combo = 0;
+    let best = 0;
+    let running = false;
+    let catcherX = 0;
+    let items = [];
+    let spawnIn = 0.4;
+    let last = 0;
+    let raf = 0;
+    let muted = false;
+    let audioCtx = null;
+    const keys = new Set();
+
+    try {
+      best = Number(localStorage.getItem(BEST_KEY)) || 0;
+    } catch (err) {
+      best = 0;
+    }
+
+    for (let i = 0; i < LIGHTS_TO_WIN; i += 1) {
+      const bulb = document.createElement('span');
+      bulb.className = 'bulb';
+      bulbsEl.appendChild(bulb);
+    }
+
+    function fieldWidth() {
+      return field.clientWidth;
+    }
+
+    function placeCatcher() {
+      const max = Math.max(0, fieldWidth() - catcher.offsetWidth);
+      catcherX = Math.max(0, Math.min(max, catcherX));
+      catcher.style.transform = 'translateX(' + catcherX + 'px)';
+    }
+
+    function setCatcherFromClientX(clientX) {
+      const rect = field.getBoundingClientRect();
+      catcherX = clientX - rect.left - catcher.offsetWidth / 2;
+      placeCatcher();
+    }
+
+    function refreshHud() {
+      lightsEl.textContent = String(lights);
+      scoreEl.textContent = String(score);
+      comboEl.textContent = combo > 1 ? 'x' + combo : 'x1';
+      bestEl.textContent = String(best);
+      const bulbs = bulbsEl.children;
+      for (let i = 0; i < bulbs.length; i += 1) {
+        bulbs[i].classList.toggle('on', i < lights);
+      }
+      treeEl.style.setProperty('--lit', String(lights / LIGHTS_TO_WIN));
+      treeEl.classList.toggle('full', lights >= LIGHTS_TO_WIN);
+      hint.hidden = lights > 0;
+      if (score > best) {
+        best = score;
+        bestEl.textContent = String(best);
+        try {
+          localStorage.setItem(BEST_KEY, String(best));
+        } catch (err) {
+          /* private mode */
+        }
+      }
+    }
+
+    function pickKind() {
+      const roll = Math.random();
+      if (roll < 0.12) return 'coal';
+      if (roll < 0.22) return 'gift';
+      if (roll < 0.4) return 'star';
+      return 'bauble';
+    }
+
+    function spawn() {
+      const kind = pickKind();
+      const spec = kinds[kind];
+      const el = document.createElement('span');
+      el.className = 'item';
+      el.textContent = spec.glyphs[Math.floor(Math.random() * spec.glyphs.length)];
+      const size = 42;
+      const x = Math.random() * Math.max(0, fieldWidth() - size);
+      el.style.left = x + 'px';
+      el.style.top = '-48px';
+      field.appendChild(el);
+      items.push({
+        el: el,
+        kind: kind,
+        x: x,
+        y: -48,
+        speed: 150 + Math.random() * 80 + Math.min(lights, 12) * 16,
+        size: size
+      });
+    }
+
+    function popup(x, y, text) {
+      const el = document.createElement('span');
+      el.className = 'pop';
+      el.textContent = text;
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+      field.appendChild(el);
+      setTimeout(function () { el.remove(); }, 700);
+    }
+
+    function chime(freq) {
+      if (muted) return;
+      try {
+        if (!audioCtx) audioCtx = new AudioContext();
+        const oscillator = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        oscillator.type = 'sine';
+        oscillator.frequency.value = freq;
+        gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.22);
+        oscillator.connect(gain);
+        gain.connect(audioCtx.destination);
+        oscillator.start();
+        oscillator.stop(audioCtx.currentTime + 0.24);
+      } catch (err) {
+        /* sound is optional */
+      }
+    }
+
+    function bounceCatcher() {
+      catcher.classList.add('hit');
+      setTimeout(function () { catcher.classList.remove('hit'); }, 180);
+    }
+
+    function win() {
+      running = false;
+      cancelAnimationFrame(raf);
+      items.forEach(function (item) { item.el.remove(); });
+      items = [];
+      document.body.classList.add('won');
+      letter.classList.add('open');
+      letter.setAttribute('aria-hidden', 'false');
+      chime(660);
+      setTimeout(function () { chime(880); }, 140);
+    }
+
+    function catchItem(item) {
+      const spec = kinds[item.kind];
+      bounceCatcher();
+      if (spec.light) {
+        combo = Math.min(combo + 1, 8);
+        const gained = spec.points * combo;
+        score += gained;
+        if (lights < LIGHTS_TO_WIN) lights += 1;
+        popup(item.x, item.y, '+' + gained);
+        chime(520 + combo * 36);
+      } else {
+        combo = 0;
+        popup(item.x, item.y, 'oops');
+        field.classList.add('shake');
+        setTimeout(function () { field.classList.remove('shake'); }, 180);
+        chime(150);
+      }
+      item.el.remove();
+      refreshHud();
+      if (lights >= LIGHTS_TO_WIN) win();
+    }
+
+    function miss(item) {
+      if (kinds[item.kind].light) combo = 0;
+      item.el.remove();
+      refreshHud();
+    }
+
+    function frame(ts) {
+      if (!running) return;
+      const dt = Math.min(0.032, (ts - last) / 1000 || 0);
+      last = ts;
+
+      if (keys.has('arrowleft') || keys.has('a')) catcherX -= 480 * dt;
+      if (keys.has('arrowright') || keys.has('d')) catcherX += 480 * dt;
+      placeCatcher();
+
+      spawnIn -= dt;
+      if (spawnIn <= 0) {
+        spawn();
+        spawnIn = Math.max(0.38, 0.9 - lights * 0.04);
+      }
+
+      const catchRect = catcher.getBoundingClientRect();
+      const fieldRect = field.getBoundingClientRect();
+      const cLeft = catchRect.left - fieldRect.left;
+      const cRight = cLeft + catchRect.width;
+      const cTop = catchRect.top - fieldRect.top;
+
+      for (let i = items.length - 1; i >= 0; i -= 1) {
+        const item = items[i];
+        item.y += item.speed * dt;
+        item.el.style.top = item.y + 'px';
+        const overlap = item.x + item.size > cLeft + 10 && item.x < cRight - 10;
+        const landed = item.y + item.size >= cTop + 10 && item.y < cTop + catchRect.height;
+        if (overlap && landed) {
+          items.splice(i, 1);
+          catchItem(item);
+          if (!running) return;
+        } else if (item.y > fieldRect.height) {
+          items.splice(i, 1);
+          miss(item);
+        }
+      }
+
+      raf = requestAnimationFrame(frame);
+    }
+
+    function start() {
+      intro.classList.add('closed');
+      letter.classList.remove('open');
+      letter.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('won');
+      lights = 0;
+      score = 0;
+      combo = 0;
+      items.forEach(function (item) { item.el.remove(); });
+      items = [];
+      field.querySelectorAll('.pop').forEach(function (el) { el.remove(); });
+      catcherX = (fieldWidth() - catcher.offsetWidth) / 2;
+      placeCatcher();
+      refreshHud();
+      running = true;
+      last = performance.now();
+      spawnIn = 0.3;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(frame);
+    }
+
+    window.addEventListener('pointermove', function (event) {
+      if (!running) return;
+      setCatcherFromClientX(event.clientX);
+    });
+
+    field.addEventListener('pointerdown', function (event) {
+      if (!running) return;
+      setCatcherFromClientX(event.clientX);
+    });
+
+    window.addEventListener('keydown', function (event) {
+      const key = event.key.toLowerCase();
+      if (key === 'arrowleft' || key === 'arrowright' || key === 'a' || key === 'd') {
+        keys.add(key);
+        event.preventDefault();
+      }
+    });
+
+    window.addEventListener('keyup', function (event) {
+      keys.delete(event.key.toLowerCase());
+    });
+
+    document.getElementById('start').addEventListener('click', start);
+    document.getElementById('again').addEventListener('click', start);
+    muteBtn.addEventListener('click', function () {
+      muted = !muted;
+      muteBtn.textContent = muted ? 'Sound off' : 'Sound on';
+    });
+
+    const snow = document.getElementById('snow');
+    const snowCtx = snow.getContext('2d');
+    let flakes = [];
+    let snowLast = performance.now();
+
+    function sizeSnow() {
+      snow.width = window.innerWidth;
+      snow.height = window.innerHeight;
+      const count = Math.min(120, Math.floor(window.innerWidth / 10));
+      flakes = [];
+      for (let i = 0; i < count; i += 1) {
+        flakes.push({
+          x: Math.random() * snow.width,
+          y: Math.random() * snow.height,
+          r: Math.random() * 2.1 + 0.5,
+          s: Math.random() * 36 + 18,
+          d: Math.random() * 0.5 + 0.15
+        });
+      }
+    }
+
+    function drawSnow(dt) {
+      snowCtx.clearRect(0, 0, snow.width, snow.height);
+      snowCtx.fillStyle = 'rgba(255,255,255,0.85)';
+      const boost = document.body.classList.contains('won') ? 1.7 : 1;
+      flakes.forEach(function (flake) {
+        flake.y += flake.s * boost * dt;
+        flake.x += Math.sin(flake.y * 0.01) * flake.d;
+        if (flake.y > snow.height) {
+          flake.y = -4;
+          flake.x = Math.random() * snow.width;
+        }
+        snowCtx.beginPath();
+        snowCtx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+        snowCtx.fill();
+      });
+    }
+
+    function snowLoop(ts) {
+      const dt = Math.min(0.05, (ts - snowLast) / 1000 || 0);
+      snowLast = ts;
+      drawSnow(dt);
+      requestAnimationFrame(snowLoop);
+    }
+
+    window.addEventListener('resize', function () {
+      placeCatcher();
+      sizeSnow();
+    });
+
+    catcherX = (fieldWidth() - catcher.offsetWidth) / 2;
+    placeCatcher();
+    refreshHud();
+    sizeSnow();
+    requestAnimationFrame(snowLoop);
+  </script>
+</body>
+</html>

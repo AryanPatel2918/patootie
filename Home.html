@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For Drashti</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Nunito', 'Segoe UI', sans-serif;
+      color: #f6f0e6;
+      background:
+        radial-gradient(900px 420px at 8% -10%, rgba(240, 201, 106, 0.2), transparent 55%),
+        radial-gradient(800px 480px at 110% 0%, rgba(157, 44, 58, 0.28), transparent 46%),
+        #101816;
+    }
+
+    .snow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .snow i {
+      position: absolute;
+      top: -12px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.8);
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      to { transform: translateY(105vh); }
+    }
+
+    main {
+      position: relative;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 48px 20px 72px;
+    }
+
+    .kicker {
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #f0c96a;
+    }
+
+    h1 {
+      font-family: 'Great Vibes', Georgia, serif;
+      font-size: clamp(3.2rem, 9vw, 5.4rem);
+      font-weight: 400;
+      line-height: 0.95;
+      margin: 8px 0 12px;
+    }
+
+    .lead {
+      max-width: 38rem;
+      color: rgba(246, 240, 230, 0.78);
+      font-size: 1.05rem;
+      line-height: 1.5;
+      margin-bottom: 28px;
+    }
+
+    .feature, .card {
+      text-decoration: none;
+      color: inherit;
+      border-radius: 22px;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .feature:hover, .card:hover {
+      transform: translateY(-3px);
+    }
+
+    .feature {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 22px;
+      margin-bottom: 22px;
+      background:
+        linear-gradient(135deg, rgba(240, 201, 106, 0.18), rgba(157, 44, 58, 0.18)),
+        rgba(255, 248, 238, 0.05);
+      border: 1px solid rgba(240, 201, 106, 0.7);
+    }
+
+    .feature .emoji { font-size: 2.6rem; }
+    .feature .copy { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; flex: 1; }
+    .feature .go { align-self: center; }
+
+    .pill {
+      justify-self: start;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #2a2118;
+      background: #f0c96a;
+      border-radius: 999px;
+      padding: 4px 9px;
+    }
+
+    .feature .title, .card .title {
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+
+    .blurb {
+      color: rgba(246, 240, 230, 0.75);
+      line-height: 1.4;
+    }
+
+    .go, .open {
+      font-weight: 800;
+      color: #f0c96a;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      min-height: 158px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: rgba(255, 248, 238, 0.05);
+      border: 1px solid rgba(246, 240, 230, 0.12);
+    }
+
+    .card:hover { border-color: rgba(240, 201, 106, 0.65); }
+
+    .card .emoji { font-size: 1.8rem; }
+    .card .open { margin-top: auto; padding-top: 10px; }
+    .tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: rgba(240, 201, 106, 0.9);
+    }
+
+    .foot {
+      margin-top: 28px;
+      color: rgba(246, 240, 230, 0.5);
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 640px) {
+      .feature .go { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .snow { display: none; }
+      .feature, .card { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="snow" aria-hidden="true">
+    <i style="left:6%;animation-duration:11s;animation-delay:-2s"></i>
+    <i style="left:14%;animation-duration:15s;animation-delay:-8s;width:4px;height:4px"></i>
+    <i style="left:22%;animation-duration:9s;animation-delay:-4s"></i>
+    <i style="left:31%;animation-duration:13s;animation-delay:-1s;width:5px;height:5px"></i>
+    <i style="left:39%;animation-duration:16s;animation-delay:-9s"></i>
+    <i style="left:48%;animation-duration:10s;animation-delay:-3s;width:4px;height:4px"></i>
+    <i style="left:57%;animation-duration:14s;animation-delay:-6s"></i>
+    <i style="left:66%;animation-duration:12s;animation-delay:-5s;width:5px;height:5px"></i>
+    <i style="left:74%;animation-duration:17s;animation-delay:-11s"></i>
+    <i style="left:83%;animation-duration:9.5s;animation-delay:-2.5s;width:4px;height:4px"></i>
+    <i style="left:91%;animation-duration:13.5s;animation-delay:-7s"></i>
+  </div>
+
+  <main>
+    <p class="kicker">For Drashti</p>
+    <h1>Pick a page</h1>
+    <p class="lead">Every page is a different little day. Open whichever one you want. The Main Menu button on each page brings you back here.</p>
+
+    <a class="feature" href="Christmas.html">
+      <span class="emoji" aria-hidden="true">🎄</span>
+      <span class="copy">
+        <span class="pill">New</span>
+        <span class="title">Christmas</span>
+        <span class="blurb">Catch the falling lights. When the tree is lit, your wishes are waiting under it.</span>
+      </span>
+      <span class="go">Play</span>
+    </a>
+
+    <section class="grid">
+      <a class="card" href="VT.html">
+        <span class="emoji" aria-hidden="true">💌</span>
+        <span class="title">Our story</span>
+        <span class="blurb">Milestones, and a letter.</span>
+        <span class="open">Open</span>
+      </a>
+      <a class="card" href="Day0.html">
+        <span class="emoji" aria-hidden="true">💕</span>
+        <span class="title">Valentine</span>
+        <span class="blurb">A question, and a gift if you say yes.</span>
+        <span class="open">Open</span>
+      </a>
+      <a class="card" href="Rose.html">
+        <span class="emoji" aria-hidden="true">🌹</span>
+        <span class="title">Rose Day</span>
+        <span class="blurb">A rose, and a few words with it.</span>
+        <span class="open">Open</span>
+      </a>
+      <a class="card" href="Choco.html">
+        <span class="emoji" aria-hidden="true">🍫</span>
+        <span class="title">Chocolate Day</span>
+        <span class="blurb">Something sweet for Chocolate Day.</span>
+        <span class="open">Open</span>
+      </a>
+      <a class="card" href="Teddy.html">
+        <span class="emoji" aria-hidden="true">🧸</span>
+        <span class="title">Teddy Day</span>
+        <span class="blurb">Gather the teddies to unlock the note.</span>
+        <span class="open">Open</span>
+      </a>
+      <a class="card" href="Promise.html">
+        <span class="emoji" aria-hidden="true">🤞</span>
+        <span class="title">Promise Day</span>
+        <span class="blurb">Open the mailbox.</span>
+        <span class="open">Open</span>
+      </a>
+      <a class="card" href="Hug.html">
+        <span class="emoji" aria-hidden="true">🤗</span>
+        <span class="title">Hug Day</span>
+        <span class="blurb">Unscramble the words and come closer.</span>
+        <span class="open">Open</span>
+      </a>
+      <a class="card" href="Kiss.html">
+        <span class="emoji" aria-hidden="true">💋</span>
+        <span class="title">Kiss Day</span>
+        <span class="blurb">A short quiz.</span>
+        <span class="open">Open</span>
+      </a>
+      <a class="card" href="FirstMessage.html">
+        <span class="emoji" aria-hidden="true">💬</span>
+        <span class="title">The first message</span>
+        <span class="blurb">Unlock the memory.</span>
+        <span class="open">Open</span>
+      </a>
+      <a class="card" href="index.html">
+        <span class="emoji" aria-hidden="true">🖼️</span>
+        <span class="tag">3D walk</span>
+        <span class="title">Art studio</span>
+        <span class="blurb">Walk through the gallery.</span>
+        <span class="open">Enter</span>
+      </a>
+    </section>
+
+    <p class="foot">Start with Christmas if you are here for today.</p>
+  </main>
+</body>
+</html>

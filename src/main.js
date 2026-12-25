@@ -6,6 +6,8 @@ import { updateMinimap } from './minimap.js';
 import { ROOMS } from './config.js';
 import { isMobileDevice, setupMobileControls, getMobileMovement, applyMobileLook } from './mobile.js';
 
+window.__studioReady = true;
+
 // Scene setup
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x1a1a1a);
@@ -41,6 +43,10 @@ let wallColliders = [];
 // Blocker UI
 const blocker = document.getElementById('blocker');
 const crosshair = document.getElementById('crosshair');
+const allPages = document.getElementById('all-pages');
+if (allPages) {
+  allPages.addEventListener('click', (event) => event.stopPropagation());
+}
 
 if (mobile) {
   // Update instructions for mobile
@@ -51,28 +57,60 @@ if (mobile) {
   const enterText = blocker.querySelector('#instructions p');
   if (enterText) enterText.textContent = 'Tap to enter';
 
-  blocker.addEventListener('click', () => {
-    blocker.classList.add('hidden');
-    crosshair.style.display = 'block';
-    isActive = true;
+  blocker.addEventListener('click', (event) => {
+    if (event.target.closest('a')) return;
+    enterStudio();
     setupMobileControls(camera);
   });
 } else {
-  blocker.addEventListener('click', () => {
+  let draggingLook = false;
+  let yaw = camera.rotation.y;
+  let pitch = camera.rotation.x;
+
+  blocker.addEventListener('click', (event) => {
+    if (event.target.closest('a')) return;
+    enterStudio();
     controls.lock();
   });
 
   controls.addEventListener('lock', () => {
-    blocker.classList.add('hidden');
-    crosshair.style.display = 'block';
-    isActive = true;
+    enterStudio();
   });
 
   controls.addEventListener('unlock', () => {
-    blocker.classList.remove('hidden');
-    crosshair.style.display = 'none';
-    isActive = false;
+    leaveStudio();
   });
+
+  document.addEventListener('mousedown', (event) => {
+    if (!isActive || controls.isLocked || event.button !== 0) return;
+    draggingLook = true;
+  });
+
+  window.addEventListener('mouseup', () => {
+    draggingLook = false;
+  });
+
+  window.addEventListener('mousemove', (event) => {
+    if (!draggingLook || !isActive || controls.isLocked) return;
+    yaw -= event.movementX * 0.002;
+    pitch -= event.movementY * 0.002;
+    pitch = Math.max(-1.2, Math.min(1.2, pitch));
+    camera.rotation.order = 'YXZ';
+    camera.rotation.y = yaw;
+    camera.rotation.x = pitch;
+  });
+}
+
+function enterStudio() {
+  blocker.classList.add('hidden');
+  crosshair.style.display = 'block';
+  isActive = true;
+}
+
+function leaveStudio() {
+  blocker.classList.remove('hidden');
+  crosshair.style.display = 'none';
+  isActive = false;
 }
 
 // Keyboard events (desktop)
@@ -82,6 +120,9 @@ document.addEventListener('keydown', (e) => {
     case 'KeyS': case 'ArrowDown': movement.backward = true; break;
     case 'KeyA': case 'ArrowLeft': movement.left = true; break;
     case 'KeyD': case 'ArrowRight': movement.right = true; break;
+    case 'Escape':
+      if (!mobile && isActive && controls && !controls.isLocked) leaveStudio();
+      break;
   }
 });
 
@@ -141,7 +182,7 @@ function animate() {
   requestAnimationFrame(animate);
 
   const delta = Math.min(clock.getDelta(), 0.1);
-  const shouldUpdate = mobile ? isActive : (controls && controls.isLocked);
+  const shouldUpdate = isActive;
 
   if (shouldUpdate) {
     const speed = 4.0;

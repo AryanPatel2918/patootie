@@ -20,6 +20,7 @@
         Look: Mouse<br/>
         ESC: Release cursor
       </p>
+      <a id="all-pages" href="Home.html">All pages</a>
     </div>
   </div>
 
@@ -39,6 +40,28 @@
   <!-- Minimap -->
   <canvas id="minimap" width="200" height="200"></canvas>
 
-  <script type="module" src="/src/main.js"></script>
+  <script type="module" src="/src/main.js" id="studio-entry"></script>
+  <script>
+    // A plain static server cannot resolve the "three" import, so the module
+    // never runs and the enter click does nothing. If the source is unbundled,
+    // load the prebuilt studio instead. Vite rewrites that import, and a
+    // production build does not serve /src/main.js, so those keep the module.
+    (function () {
+      var started = false;
+      function loadFallback() {
+        if (started || window.__studioReady) return;
+        started = true;
+        var script = document.createElement('script');
+        script.src = 'studio.bundle.js';
+        document.body.appendChild(script);
+      }
+      fetch('/src/main.js', { cache: 'no-store' }).then(function (res) {
+        if (!res.ok) return '';
+        return res.text();
+      }).then(function (text) {
+        if (/from\s+['"]three['"]/.test(text)) loadFallback();
+      }).catch(function () {});
+    })();
+  </script>
 </body>
 </html>
