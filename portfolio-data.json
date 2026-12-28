@@ -1,0 +1,281 @@
+{
+  "studio": "DevDrashti Art Studio",
+  "artist": "Drashti",
+  "city": "Ahmedabad",
+  "email": "TODO",
+  "instagram": "TODO",
+  "commissions": true,
+  "statement": "Drashti is the artist behind DevDrashti Art Studio in Ahmedabad. The paintings sit between devotion and looking closely: gods drawn in strong color, birds and flowers studied from life, and drawings that stay with a single eye or a measured line. Commissions are open.",
+  "works": [
+    {
+      "id": "macaw",
+      "title": "Tropical Macaw",
+      "artist": "Drashti",
+      "year": "2023",
+      "series": "Birds",
+      "file": "dd-02.jpg",
+      "desc": "A parrot in a sunlit rainforest, painted with vivid realism.",
+      "selected": false
+    },
+    {
+      "id": "gaze",
+      "title": "The Gaze",
+      "artist": "Drashti",
+      "year": "",
+      "series": "Drawing",
+      "file": "dd-14.jpg",
+      "desc": "A hyper-realistic graphite eye study with a single tear.",
+      "selected": true
+    },
+    {
+      "id": "shiva-parvati",
+      "title": "Shiva & Parvati",
+      "artist": "Drashti",
+      "year": "2024",
+      "series": "Devotion",
+      "file": "dd-03.jpg",
+      "desc": "The divine couple, drawn in flowing blue and white.",
+      "selected": true
+    },
+    {
+      "id": "buddha",
+      "title": "Blue Buddha",
+      "artist": "Drashti",
+      "year": "2022",
+      "series": "Devotion",
+      "file": "dd-19.jpg",
+      "desc": "A serene Buddha with bodhi leaves in golden light.",
+      "selected": true
+    },
+    {
+      "id": "orchids",
+      "title": "Orchids & Red Silk",
+      "artist": "Drashti",
+      "year": "",
+      "series": "Still life",
+      "file": "dd-21.jpg",
+      "desc": "A porcelain vase draped in crimson, with white orchids.",
+      "selected": true
+    },
+    {
+      "id": "vishnu",
+      "title": "Vishnu Virat Swaroop",
+      "artist": "Drashti",
+      "year": "",
+      "series": "Devotion",
+      "file": "dd-20.jpg",
+      "desc": "The cosmic form of Krishna on the field of Kurukshetra.",
+      "selected": true
+    },
+    {
+      "id": "trees",
+      "title": "Midnight Trees",
+      "artist": "D&D Art Studio",
+      "year": "2023",
+      "series": "Pattern",
+      "file": "dd-15.jpg",
+      "desc": "White scratch-art, ghostly trees against a void.",
+      "selected": true
+    },
+    {
+      "id": "sitar",
+      "title": "Ganesha with Sitar",
+      "artist": "Drashti",
+      "year": "2025",
+      "series": "Devotion",
+      "file": "dd-16.jpg",
+      "desc": "A musical Ganesha in greens and gold.",
+      "selected": true
+    },
+    {
+      "id": "cardinals",
+      "title": "Cardinal Pair",
+      "artist": "Devanshi",
+      "year": "",
+      "series": "Birds",
+      "file": "dd-13.jpg",
+      "desc": "Two cardinals on a birch branch in autumn light.",
+      "selected": false
+    },
+    {
+      "id": "city",
+      "title": "City in Rain",
+      "artist": "Devanshi",
+      "year": "",
+      "series": "Drawing",
+      "file": "dd-12.jpg",
+      "desc": "An abstract cityscape in bold strokes.",
+      "selected": false
+    },
+    {
+      "id": "ganesha-motion",
+      "title": "Ganesha in Motion",
+      "artist": "Devanshi",
+      "year": "",
+      "series": "Devotion",
+      "file": "dd-17.jpg",
+      "desc": "An abstract Ganesha in bright, moving color.",
+      "selected": false
+    },
+    {
+      "id": "radha",
+      "title": "Radha & Krishna",
+      "artist": "D&D Art Studio",
+      "year": "",
+      "series": "Devotion",
+      "file": "dd-11.jpg",
+      "desc": "Divine love in bold reds and greys.",
+      "selected": false
+    },
+    {
+      "id": "fire",
+      "title": "Shiva — Fire & Bells",
+      "artist": "D&D Art Studio",
+      "year": "",
+      "series": "Devotion",
+      "file": "dd-09.jpg",
+      "desc": "Temple bells and sacred flames, Shiva in profile.",
+      "selected": false
+    },
+    {
+      "id": "portrait",
+      "title": "Portrait Study",
+      "artist": "Drashti",
+      "year": "",
+      "series": "Drawing",
+      "file": "dd-07.jpg",
+      "desc": "An expressive portrait built around warmth.",
+      "selected": false
+    },
+    {
+      "id": "perspective",
+      "title": "Two-Point Perspective",
+      "artist": "Drashti",
+      "year": "",
+      "series": "Drawing",
+      "file": "dd-22.jpg",
+      "desc": "An architectural pencil study in two-point perspective.",
+      "selected": false
+    },
+    {
+      "id": "narcissus",
+      "title": "Narcissus Bloom",
+      "artist": "Drashti",
+      "year": "2025",
+      "series": "Still life",
+      "file": "dd-10.jpg",
+      "desc": "A white flower, drawn quietly.",
+      "selected": false
+    },
+    {
+      "id": "pottery",
+      "title": "Painted Pottery",
+      "artist": "D&D Art Studio",
+      "year": "",
+      "series": "Still life",
+      "file": "dd-01.jpg",
+      "desc": "A hand-painted ceramic vase with a bird, a nest, and a desert.",
+      "selected": false
+    },
+    {
+      "id": "mirror",
+      "title": "Rajasthani Mirror Frame",
+      "artist": "D&D Art Studio",
+      "year": "",
+      "series": "Still life",
+      "file": "dd-06.jpg",
+      "desc": "A red clay frame with mirror-work and an arch.",
+      "selected": false
+    },
+    {
+      "id": "koi",
+      "title": "Koi in Watercolor",
+      "artist": "D&D Art Studio",
+      "year": "",
+      "series": "Birds",
+      "file": "dd-04.jpg",
+      "desc": "A fish in translucent watercolor washes.",
+      "selected": false
+    },
+    {
+      "id": "jungle",
+      "title": "Jungle Canopy",
+      "artist": "D&D Art Studio",
+      "year": "",
+      "series": "Birds",
+      "file": "dd-23.jpg",
+      "desc": "A wildlife scene in a tropical canopy.",
+      "selected": false
+    },
+    {
+      "id": "feathers",
+      "title": "Feathered Dreams",
+      "artist": "D&D Art Studio",
+      "year": "",
+      "series": "Birds",
+      "file": "dd-24.jpg",
+      "desc": "A study of exotic plumage in jewel tones.",
+      "selected": false
+    },
+    {
+      "id": "horizon",
+      "title": "Textured Horizon",
+      "artist": "D&D Art Studio",
+      "year": "",
+      "series": "Pattern",
+      "file": "dd-05.jpg",
+      "desc": "A circular relief of layered greens, like rolling fields.",
+      "selected": false
+    },
+    {
+      "id": "leaves",
+      "title": "Golden Leaves Triptych",
+      "artist": "D&D Art Studio",
+      "year": "",
+      "series": "Pattern",
+      "file": "dd-18.jpg",
+      "desc": "Three panels of golden botanicals on deep teal.",
+      "selected": false
+    },
+    {
+      "id": "flora",
+      "title": "Abstract Flora",
+      "artist": "D&D Art Studio",
+      "year": "",
+      "series": "Pattern",
+      "file": "dd-25.jpg",
+      "desc": "Botanical forms in soft earth tones.",
+      "selected": false
+    },
+    {
+      "id": "nature",
+      "title": "Nature Study",
+      "artist": "D&D Art Studio",
+      "year": "",
+      "series": "Pattern",
+      "file": "dd-26.jpg",
+      "desc": "Natural forms in gentle hues.",
+      "selected": false
+    },
+    {
+      "id": "growth",
+      "title": "Wild Growth",
+      "artist": "D&D Art Studio",
+      "year": "",
+      "series": "Pattern",
+      "file": "dd-27.jpg",
+      "desc": "Botanical texture and earthy pattern.",
+      "selected": false
+    },
+    {
+      "id": "seed",
+      "title": "Seed Mandala",
+      "artist": "D&D Art Studio",
+      "year": "",
+      "series": "Pattern",
+      "file": "dd-28.jpg",
+      "desc": "Seeds arranged in a circle.",
+      "selected": false
+    }
+  ]
+}
