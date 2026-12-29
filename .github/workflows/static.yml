@@ -36,7 +36,7 @@ jobs:
       - name: Build
         run: |
           npx vite build --base=/patootie/
-          cp Home.html Christmas.html Choco.html Day0.html FirstMessage.html Hug.html Kiss.html Promise.html Rose.html Teddy.html VT.html 1000060063.jpg 1000060064.jpg dist/
+          cp Home.html Christmas.html Portfolio.html portfolio-data.json Choco.html Day0.html FirstMessage.html Hug.html Kiss.html Promise.html Rose.html Teddy.html VT.html 1000060063.jpg 1000060064.jpg dist/
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
