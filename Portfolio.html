@@ -22,6 +22,8 @@
 
     img { max-width: 100%; display: block; }
 
+    html, body { overflow-x: hidden; }
+
     a { color: inherit; }
 
     .nav {
@@ -97,6 +99,11 @@
     .hero p { max-width: 28rem; color: rgba(243, 239, 231, 0.78); font-size: 1.05rem; }
 
     .hero-piece {
+      justify-self: end;
+      display: flex;
+      flex-direction: column;
+      width: fit-content;
+      max-width: 100%;
       border: 0;
       padding: 0;
       background: transparent;
@@ -105,11 +112,14 @@
       text-align: left;
     }
 
+    .hero-piece .caption { width: 100%; }
+
     .hero-piece img {
-      width: 100%;
-      max-height: calc(100dvh - 160px);
-      object-fit: contain;
-      background: #1c1a17;
+      width: auto;
+      max-width: 100%;
+      max-height: calc(100dvh - 180px);
+      height: auto;
+      background: transparent;
     }
 
     .caption {
@@ -402,10 +412,33 @@
     .form-error { color: #ffb4a8; min-height: 1.2em; margin-top: 10px; }
 
     @media (max-width: 800px) {
-      .nav, .hero, section { padding-left: 16px; padding-right: 16px; }
-      .hero { grid-template-columns: 1fr; }
+      .nav {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 12px 16px;
+      }
+      .nav-links {
+        width: 100%;
+        gap: 8px 14px;
+        letter-spacing: 0.04em;
+        font-size: 0.78rem;
+      }
+      .nav-links a, .nav-btn { padding: 8px 0; }
+      .hero, section { padding-left: 16px; padding-right: 16px; }
+      .hero { grid-template-columns: 1fr; gap: 18px; }
+      .hero-piece { justify-self: start; }
+      h1 { font-size: clamp(2.5rem, 12vw, 3.4rem); }
+      .hero-piece img { max-height: 48vh; }
       .grid, .viewer-layout, #projects-list { grid-template-columns: 1fr; }
-      .viewer-layout img { max-height: 58vh; }
+      .viewer-layout img { max-height: 46vh; }
+      .carousel-arrow { width: 44px; height: 44px; }
+      .carousel-slide img { aspect-ratio: 1; }
+      #viewer, #auth, #editor {
+        width: calc(100vw - 24px);
+        max-height: calc(100dvh - 24px);
+        overflow: auto;
+      }
     }
   </style>
 </head>
@@ -418,7 +451,6 @@
       <a href="#projects">Projects</a>
       <a href="#about">About</a>
       <a href="index.html">Studio walk</a>
-      <a href="Home.html">Pages</a>
       <button class="nav-btn" id="manage" type="button">Manage</button>
     </nav>
   </header>
@@ -427,7 +459,7 @@
       <div>
         <p class="kicker" id="hero-kicker">Ahmedabad</p>
         <h1>DevDrashti Art Studio</h1>
-        <p id="hero-line">Drashti, Ahmedabad. Commissions are open for painting and drawing.</p>
+        <p id="hero-line">Drashti, Ahmedabad.</p>
       </div>
       <button class="hero-piece" type="button" data-id="macaw">
         <img src="paintings/dd-02.jpg" alt="Tropical Macaw, a parrot in a sunlit rainforest, by Drashti, 2023" />
@@ -452,11 +484,10 @@
 
     <section id="about">
       <h2>About</h2>
-      <p id="statement">Drashti is the artist behind DevDrashti Art Studio in Ahmedabad. The paintings sit between devotion and looking closely: gods drawn in strong color, birds and flowers studied from life, and drawings that stay with a single eye or a measured line. Commissions are open.</p>
-      <p id="contact">Email: TODO · Instagram: TODO</p>
+      <p id="statement">Drashti is the artist behind DevDrashti Art Studio in Ahmedabad. The paintings sit between devotion and looking closely: gods drawn in strong color, birds and flowers studied from life, and drawings that stay with a single eye or a measured line.</p>
+      <p id="contact">Email: <a href="mailto:drashtipatel2972@gmail.com">drashtipatel2972@gmail.com</a> · Instagram: <a href="https://www.instagram.com/devdrashti.artstudio/" target="_blank" rel="noopener">devdrashti.artstudio</a></p>
       <div class="about-links">
         <a href="index.html">Walk through the studio</a>
-        <a href="Home.html">Back to pages</a>
       </div>
     </section>
   </main>
@@ -524,10 +555,10 @@
       studio: 'DevDrashti Art Studio',
       artist: 'Drashti',
       city: 'Ahmedabad',
-      email: 'TODO',
-      instagram: 'TODO',
+      email: 'drashtipatel2972@gmail.com',
+      instagram: 'https://www.instagram.com/devdrashti.artstudio/',
       commissions: true,
-      statement: 'Drashti is the artist behind DevDrashti Art Studio in Ahmedabad. The paintings sit between devotion and looking closely: gods drawn in strong color, birds and flowers studied from life, and drawings that stay with a single eye or a measured line. Commissions are open.'
+      statement: 'Drashti is the artist behind DevDrashti Art Studio in Ahmedabad. The paintings sit between devotion and looking closely: gods drawn in strong color, birds and flowers studied from life, and drawings that stay with a single eye or a measured line.'
     };
     let works = [
       { id: 'macaw', title: 'Tropical Macaw', artist: 'Drashti', year: '2023', series: 'Birds', file: 'dd-02.jpg', desc: 'A parrot in a sunlit rainforest, painted with vivid realism.', selected: false },
@@ -795,9 +826,22 @@
 
     function applyProfile() {
       document.getElementById('hero-kicker').textContent = profile.city || 'Ahmedabad';
-      document.getElementById('hero-line').textContent = (profile.artist || 'Drashti') + ', ' + (profile.city || 'Ahmedabad') + '. Commissions are open for painting and drawing.';
+      document.getElementById('hero-line').textContent = (profile.artist || 'Drashti') + ', ' + (profile.city || 'Ahmedabad') + '.';
       document.getElementById('statement').textContent = profile.statement;
-      document.getElementById('contact').textContent = 'Email: ' + (profile.email || 'TODO') + ' · Instagram: ' + (profile.instagram || 'TODO');
+      const contact = document.getElementById('contact');
+      contact.replaceChildren();
+      contact.append('Email: ');
+      const mail = document.createElement('a');
+      mail.href = 'mailto:' + profile.email;
+      mail.textContent = profile.email;
+      contact.append(mail);
+      contact.append(' · Instagram: ');
+      const instagram = document.createElement('a');
+      instagram.href = profile.instagram;
+      instagram.target = '_blank';
+      instagram.rel = 'noopener';
+      instagram.textContent = 'devdrashti.artstudio';
+      contact.append(instagram);
       const hero = works.find(function (work) { return work.id === 'macaw'; }) || works[0];
       const heroButton = document.querySelector('.hero-piece');
       if (!hero || !heroButton) return;

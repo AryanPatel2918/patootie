@@ -411,6 +411,16 @@
 
     .letter-actions .text-btn { color: #2a2118; }
 
+    @media (max-width: 640px) {
+      .hud { padding: 12px 12px 4px; }
+      .brand { font-size: 1.45rem; }
+      .stats { width: 100%; font-size: 0.82rem; gap: 8px 12px; flex-wrap: wrap; }
+      .card { padding: 22px 16px; }
+      .note-label { font-size: 2rem; }
+      #my-message { font-size: 1.3rem; line-height: 30px; }
+      #bg-tree { width: min(320px, 92%); }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       #field.shake, #catcher.hit span, .pop, body.won .star { animation: none; }
     }
