@@ -57,14 +57,22 @@
     .nav-links a { text-decoration: none; color: rgba(243, 239, 231, 0.72); }
     .nav-links a:hover { color: #f3efe7; }
 
+    .landing {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
     .hero {
       display: grid;
       grid-template-columns: minmax(240px, 0.8fr) 1.2fr;
       gap: 36px;
-      align-items: end;
-      max-width: 1240px;
+      align-items: center;
+      flex: 1;
+      width: min(1240px, 100%);
       margin: 0 auto;
-      padding: 48px 28px 20px;
+      padding: 28px;
+      box-sizing: border-box;
     }
 
     .kicker {
@@ -97,7 +105,12 @@
       text-align: left;
     }
 
-    .hero-piece img { width: 100%; height: auto; }
+    .hero-piece img {
+      width: 100%;
+      max-height: calc(100dvh - 160px);
+      object-fit: contain;
+      background: #1c1a17;
+    }
 
     .caption {
       display: flex;
@@ -119,6 +132,102 @@
       margin-bottom: 22px;
       max-width: 36rem;
     }
+
+    .project { margin: 0; }
+    .project h3 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 2.1rem;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+    .project .count {
+      color: rgba(243, 239, 231, 0.55);
+      margin-bottom: 16px;
+      font-size: 0.92rem;
+    }
+
+    #projects-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 40px 28px;
+      align-items: start;
+    }
+
+    .carousel {
+      position: relative;
+      width: 100%;
+      background: #1c1a17;
+    }
+
+    .carousel-track {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+
+    .carousel-track::-webkit-scrollbar { display: none; }
+
+    .carousel-slide {
+      flex: 0 0 100%;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      border: 0;
+      padding: 0;
+      margin: 0;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .carousel-slide img {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: contain;
+      background: #1c1a17;
+    }
+
+    .carousel-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.9);
+      color: #12110f;
+      font-size: 1.2rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .carousel-arrow.prev { left: 10px; }
+    .carousel-arrow.next { right: 10px; }
+    .carousel-arrow[hidden] { display: none; }
+
+    .carousel-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .carousel-dots button {
+      width: 7px;
+      height: 7px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(243, 239, 231, 0.35);
+      cursor: pointer;
+    }
+
+    .carousel-dots button.on { background: #f3efe7; }
+
+    .carousel-caption { margin-top: 10px; }
+    .carousel-caption b, .carousel-caption span { display: block; }
+    .carousel-caption span { color: rgba(243, 239, 231, 0.62); }
 
     .grid {
       display: grid;
@@ -294,17 +403,19 @@
 
     @media (max-width: 800px) {
       .nav, .hero, section { padding-left: 16px; padding-right: 16px; }
-      .hero, .grid, .viewer-layout { grid-template-columns: 1fr; }
+      .hero { grid-template-columns: 1fr; }
+      .grid, .viewer-layout, #projects-list { grid-template-columns: 1fr; }
       .viewer-layout img { max-height: 58vh; }
     }
   </style>
 </head>
 <body>
+  <div class="landing" id="top">
   <header class="nav">
     <a class="brand" href="#top">DevDrashti</a>
     <nav class="nav-links" aria-label="Portfolio">
       <a href="#work">Work</a>
-      <a href="#series">Series</a>
+      <a href="#projects">Projects</a>
       <a href="#about">About</a>
       <a href="index.html">Studio walk</a>
       <a href="Home.html">Pages</a>
@@ -312,7 +423,6 @@
     </nav>
   </header>
 
-  <main id="top">
     <section class="hero">
       <div>
         <p class="kicker" id="hero-kicker">Ahmedabad</p>
@@ -324,19 +434,20 @@
         <span class="caption"><b>Tropical Macaw</b><span>Drashti, 2023</span></span>
       </button>
     </section>
+  </div>
 
+  <main>
     <section id="work">
       <h2>Selected</h2>
       <p class="section-note">Eight pieces from across the studio. The full set is grouped below.</p>
       <div class="grid" id="selected"></div>
     </section>
 
-    <section id="series">
-      <h2>Series</h2>
-      <p class="section-note">The same paintings, sorted by what they are about.</p>
+    <section id="projects">
+      <h2>Projects</h2>
+      <p class="section-note">Paintings grouped by project. The series field is the project name, and every image in that series is shown together.</p>
       <p class="form-error" id="save-status"></p>
-      <div class="filters" id="filters" role="group" aria-label="Filter by series"></div>
-      <div class="grid" id="all"></div>
+      <div id="projects-list"></div>
     </section>
 
     <section id="about">
@@ -449,10 +560,8 @@
     ];
 
     const selectedEl = document.getElementById('selected');
-    const allEl = document.getElementById('all');
-    const filtersEl = document.getElementById('filters');
+    const projectsEl = document.getElementById('projects-list');
     const viewer = document.getElementById('viewer');
-    let currentSeries = 'All';
     let openIndex = 0;
 
     function byline(work) {
@@ -526,14 +635,121 @@
       return card;
     }
 
-    function visibleWorks() {
-      if (currentSeries === 'All') return works;
-      return works.filter(function (work) { return work.series === currentSeries; });
+    function projectNames() {
+      const preferred = ['Devotion', 'Birds', 'Drawing', 'Still life', 'Pattern'];
+      const names = Array.from(new Set(works.map(function (work) { return work.series; }).filter(Boolean)));
+      return names.sort(function (a, b) {
+        const ia = preferred.indexOf(a);
+        const ib = preferred.indexOf(b);
+        if (ia === -1 && ib === -1) return a.localeCompare(b);
+        if (ia === -1) return 1;
+        if (ib === -1) return -1;
+        return ia - ib;
+      });
     }
 
-    function renderAll() {
-      allEl.replaceChildren();
-      visibleWorks().forEach(function (work) { allEl.appendChild(pieceCard(work)); });
+    function renderProjects() {
+      projectsEl.replaceChildren();
+      projectNames().forEach(function (name) {
+        const items = works.filter(function (work) { return work.series === name; });
+        const block = document.createElement('section');
+        block.className = 'project';
+        const heading = document.createElement('h3');
+        heading.textContent = name;
+        const count = document.createElement('p');
+        count.className = 'count';
+        count.textContent = items.length === 1 ? '1 image' : items.length + ' images';
+
+        const carousel = document.createElement('div');
+        carousel.className = 'carousel';
+        const track = document.createElement('div');
+        track.className = 'carousel-track';
+        items.forEach(function (work) {
+          const slide = document.createElement('button');
+          slide.type = 'button';
+          slide.className = 'carousel-slide';
+          const img = document.createElement('img');
+          attachImage(img, work.file);
+          img.alt = work.title + ', ' + work.desc;
+          slide.appendChild(img);
+          slide.addEventListener('click', function () { openWork(work.id); });
+          track.appendChild(slide);
+        });
+
+        const prev = document.createElement('button');
+        prev.type = 'button';
+        prev.className = 'carousel-arrow prev';
+        prev.textContent = '‹';
+        prev.setAttribute('aria-label', 'Previous image');
+        const next = document.createElement('button');
+        next.type = 'button';
+        next.className = 'carousel-arrow next';
+        next.textContent = '›';
+        next.setAttribute('aria-label', 'Next image');
+        carousel.append(track, prev, next);
+
+        const dots = document.createElement('div');
+        dots.className = 'carousel-dots';
+        const caption = document.createElement('p');
+        caption.className = 'carousel-caption';
+        const captionTitle = document.createElement('b');
+        const captionBy = document.createElement('span');
+        caption.append(captionTitle, captionBy);
+
+        const actions = document.createElement('div');
+        actions.className = 'admin-actions';
+        actions.hidden = !session;
+        const edit = document.createElement('button');
+        edit.type = 'button';
+        edit.className = 'text-action';
+        edit.textContent = 'Edit';
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'text-action';
+        remove.textContent = 'Remove';
+        actions.append(edit, remove);
+
+        let index = 0;
+        let moving = false;
+        function showSlide(nextIndex) {
+          index = Math.max(0, Math.min(items.length - 1, nextIndex));
+          moving = true;
+          track.scrollTo({ left: track.clientWidth * index, behavior: 'smooth' });
+          sync(false);
+          setTimeout(function () { moving = false; }, 450);
+        }
+        function sync(fromScroll) {
+          if (fromScroll && track.clientWidth) {
+            index = Math.round(track.scrollLeft / track.clientWidth);
+          }
+          const work = items[index] || items[0];
+          captionTitle.textContent = work.title;
+          captionBy.textContent = byline(work);
+          prev.hidden = items.length < 2 || index === 0;
+          next.hidden = items.length < 2 || index === items.length - 1;
+          dots.replaceChildren();
+          if (items.length > 1) {
+            items.forEach(function (item, dotIndex) {
+              const dot = document.createElement('button');
+              dot.type = 'button';
+              dot.className = dotIndex === index ? 'on' : '';
+              dot.setAttribute('aria-label', 'Image ' + (dotIndex + 1));
+              dot.addEventListener('click', function () { showSlide(dotIndex); });
+              dots.appendChild(dot);
+            });
+          }
+          edit.onclick = function () { openEditor(work.id); };
+          remove.onclick = function () { removeWork(work.id); };
+        }
+        prev.addEventListener('click', function () { showSlide(index - 1); });
+        next.addEventListener('click', function () { showSlide(index + 1); });
+        track.addEventListener('scroll', function () {
+          if (!moving) sync(true);
+        });
+        block.append(heading, count, carousel, dots, caption, actions);
+        projectsEl.appendChild(block);
+        sync(false);
+      });
     }
 
     function renderPage() {
@@ -541,24 +757,7 @@
       works.filter(function (work) { return work.selected; }).forEach(function (work) {
         selectedEl.appendChild(pieceCard(work));
       });
-      const seriesNames = ['All'].concat(Array.from(new Set(works.map(function (work) { return work.series; }))));
-      if (!seriesNames.includes(currentSeries)) currentSeries = 'All';
-      filtersEl.replaceChildren();
-      seriesNames.forEach(function (name) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.textContent = name;
-        button.setAttribute('aria-pressed', name === currentSeries ? 'true' : 'false');
-        button.addEventListener('click', function () {
-          currentSeries = name;
-          filtersEl.querySelectorAll('button').forEach(function (item) {
-            item.setAttribute('aria-pressed', item === button ? 'true' : 'false');
-          });
-          renderAll();
-        });
-        filtersEl.appendChild(button);
-      });
-      renderAll();
+      renderProjects();
       applyProfile();
     }
 
