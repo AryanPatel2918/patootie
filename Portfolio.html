@@ -229,6 +229,68 @@
 
     .close-view { margin-bottom: 18px; }
 
+    .nav-btn, .text-action {
+      border: 0;
+      background: transparent;
+      color: rgba(243, 239, 231, 0.72);
+      font: inherit;
+      font-size: 0.82rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .nav-btn:hover, .text-action:hover { color: #f3efe7; }
+
+    .admin-actions { display: flex; gap: 12px; margin-top: 6px; }
+    .admin-actions[hidden] { display: none; }
+
+    #auth, #editor {
+      width: min(520px, calc(100vw - 28px));
+      border: 0;
+      padding: 22px;
+      background: #1b1916;
+      color: #f3efe7;
+    }
+
+    #auth::backdrop, #editor::backdrop { background: rgba(0, 0, 0, 0.72); }
+
+    #auth h3, #editor h3 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 2rem;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .form-note { color: rgba(243, 239, 231, 0.7); margin-bottom: 14px; font-size: 0.95rem; }
+    label { display: block; margin: 12px 0 6px; font-size: 0.85rem; }
+
+    input, textarea {
+      width: 100%;
+      background: #12110f;
+      color: #f3efe7;
+      border: 1px solid rgba(243, 239, 231, 0.2);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font: inherit;
+    }
+
+    textarea { min-height: 90px; resize: vertical; }
+    .check { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+    .check input { width: auto; }
+    .form-actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+
+    .form-actions button {
+      border: 1px solid rgba(243, 239, 231, 0.25);
+      background: transparent;
+      color: #f3efe7;
+      font: inherit;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+
+    .form-error { color: #ffb4a8; min-height: 1.2em; margin-top: 10px; }
 
     @media (max-width: 800px) {
       .nav, .hero, section { padding-left: 16px; padding-right: 16px; }
@@ -246,6 +308,7 @@
       <a href="#about">About</a>
       <a href="index.html">Studio walk</a>
       <a href="Home.html">Pages</a>
+      <button class="nav-btn" id="manage" type="button">Manage</button>
     </nav>
   </header>
 
@@ -271,6 +334,7 @@
     <section id="series">
       <h2>Series</h2>
       <p class="section-note">The same paintings, sorted by what they are about.</p>
+      <p class="form-error" id="save-status"></p>
       <div class="filters" id="filters" role="group" aria-label="Filter by series"></div>
       <div class="grid" id="all"></div>
     </section>
@@ -303,7 +367,47 @@
     </div>
   </dialog>
 
+  <dialog id="auth" aria-label="Sign in">
+    <h3>Sign in</h3>
+    <p class="form-note">Use the Supabase user you created for this studio. Visitors cannot add or change paintings.</p>
+    <label for="auth-email">Email</label>
+    <input id="auth-email" type="email" autocomplete="username" />
+    <label for="auth-password">Password</label>
+    <input id="auth-password" type="password" autocomplete="current-password" />
+    <p class="form-error" id="auth-error"></p>
+    <div class="form-actions">
+      <button type="button" id="sign-in">Sign in</button>
+      <button type="button" id="auth-cancel">Cancel</button>
+    </div>
+  </dialog>
 
+  <dialog id="editor" aria-label="Edit painting">
+    <h3 id="editor-title">Add a painting</h3>
+    <form id="editor-form">
+      <label for="field-title">Title</label>
+      <input id="field-title" required />
+      <label for="field-artist">Artist</label>
+      <input id="field-artist" value="Drashti" required />
+      <label for="field-year">Year</label>
+      <input id="field-year" inputmode="numeric" />
+      <label for="field-series">Series</label>
+      <input id="field-series" required placeholder="Devotion, Birds, Drawing, Still life, Pattern" />
+      <label for="field-desc">Note</label>
+      <textarea id="field-desc"></textarea>
+      <label class="check"><input id="field-selected" type="checkbox" /> Show in Selected</label>
+      <label for="field-file">Image</label>
+      <input id="field-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" />
+      <p class="form-note" id="file-note"></p>
+      <p class="form-error" id="editor-error"></p>
+      <div class="form-actions">
+        <button type="submit" id="editor-save">Save</button>
+        <button type="button" id="editor-cancel">Cancel</button>
+        <button type="button" id="sign-out">Sign out</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="supabase-config.js"></script>
   <script>
     let profile = {
       studio: 'DevDrashti Art Studio',
@@ -356,17 +460,32 @@
     }
 
     const RAW_IMAGE = 'https://raw.githubusercontent.com/AryanPatel2918/patootie/main/public/paintings/';
+    let session = null;
+    let editingId = null;
     function paintSrc(file) {
       if (/^https?:/i.test(file)) return file;
+      const base = (window.SUPABASE_URL || '').trim().replace(/\/$/, '');
+      if (base) return base + '/storage/v1/object/public/paintings/' + encodeURIComponent(file);
       return 'paintings/' + file;
     }
 
     function attachImage(img, file) {
-      img.src = paintSrc(file);
+      const chain = [];
+      if (/^https?:/i.test(file)) {
+        chain.push(file);
+      } else {
+        const base = (window.SUPABASE_URL || '').trim().replace(/\/$/, '');
+        if (base) chain.push(base + '/storage/v1/object/public/paintings/' + encodeURIComponent(file));
+        chain.push('paintings/' + file);
+        chain.push(RAW_IMAGE + file);
+      }
+      let index = 0;
       img.onerror = function () {
-        img.onerror = null;
-        if (!/^https?:/i.test(file)) img.src = RAW_IMAGE + file;
+        index += 1;
+        if (index < chain.length) img.src = chain[index];
+        else img.onerror = null;
       };
+      img.src = chain[0];
     }
 
     function pieceCard(work) {
@@ -389,6 +508,21 @@
       button.append(img, caption);
       button.addEventListener('click', function () { openWork(work.id); });
       card.appendChild(button);
+      const actions = document.createElement('div');
+      actions.className = 'admin-actions';
+      actions.hidden = !session;
+      const edit = document.createElement('button');
+      edit.type = 'button';
+      edit.className = 'text-action';
+      edit.textContent = 'Edit';
+      edit.addEventListener('click', function () { openEditor(work.id); });
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'text-action';
+      remove.textContent = 'Remove';
+      remove.addEventListener('click', function () { removeWork(work.id); });
+      actions.append(edit, remove);
+      card.appendChild(actions);
       return card;
     }
 
@@ -477,7 +611,250 @@
       caption.querySelector('span').textContent = byline(hero);
     }
 
+    function supabaseBase() {
+      return (window.SUPABASE_URL || '').trim().replace(/\/$/, '');
+    }
+
+    function anonKey() {
+      return (window.SUPABASE_ANON_KEY || '').trim();
+    }
+
+    function authHeaders(json) {
+      const headers = {
+        apikey: anonKey(),
+        Authorization: 'Bearer ' + (session ? session.accessToken : anonKey())
+      };
+      if (json) headers['Content-Type'] = 'application/json';
+      return headers;
+    }
+
+    async function supabaseFetch(path, options) {
+      if (!supabaseBase() || !anonKey()) throw new Error('Add the Supabase URL and anon key in supabase-config.js.');
+      if (options && options.auth && !session) throw new Error('Sign in before changing a painting.');
+      const headers = authHeaders(options && options.json);
+      if (options && options.contentType) headers['Content-Type'] = options.contentType;
+      if (options && options.upsert) headers['x-upsert'] = 'true';
+      if (options && options.prefer) headers.Prefer = options.prefer;
+      const response = await fetch(supabaseBase() + path, {
+        method: options && options.method ? options.method : 'GET',
+        headers: headers,
+        body: options ? options.body : undefined
+      });
+      if (!response.ok) {
+        let message = 'Supabase refused the change.';
+        try {
+          const body = await response.json();
+          message = body.message || body.error_description || body.msg || message;
+        } catch (err) {
+          /* keep the default message */
+        }
+        const error = new Error(message);
+        error.status = response.status;
+        throw error;
+      }
+      if (response.status === 204) return null;
+      const text = await response.text();
+      return text ? JSON.parse(text) : null;
+    }
+
+    async function signIn(email, password) {
+      const data = await supabaseFetch('/auth/v1/token?grant_type=password', {
+        method: 'POST',
+        json: true,
+        body: JSON.stringify({ email: email, password: password })
+      });
+      if (!data || !data.access_token) throw new Error('Sign-in did not return a session.');
+      session = { accessToken: data.access_token, email: email };
+    }
+
+    function safeImageName(name) {
+      const cleaned = String(name || '').split(/[/\\]/).pop().toLowerCase();
+      const match = cleaned.match(/\.(jpe?g|png|webp|gif)$/);
+      if (!match) throw new Error('Use a JPEG, PNG, WebP, or GIF image.');
+      const stem = cleaned.slice(0, -match[0].length).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'painting';
+      return stem + '-' + Date.now().toString(36) + match[0];
+    }
+
+    function newId(title) {
+      const stem = String(title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'work';
+      let id = stem;
+      let n = 2;
+      while (works.some(function (work) { return work.id === id; })) {
+        id = stem + '-' + n;
+        n += 1;
+      }
+      return id;
+    }
+
+    async function uploadImage(file, fileName) {
+      if (file.size > 8 * 1024 * 1024) throw new Error('Use an image under 8 MB.');
+      await supabaseFetch('/storage/v1/object/paintings/' + encodeURIComponent(fileName), {
+        method: 'POST',
+        auth: true,
+        contentType: file.type || 'application/octet-stream',
+        upsert: true,
+        body: file
+      });
+    }
+
+    async function deleteImage(fileName) {
+      if (!fileName || /^https?:/i.test(fileName)) return;
+      try {
+        await supabaseFetch('/storage/v1/object/paintings', {
+          method: 'DELETE',
+          auth: true,
+          json: true,
+          body: JSON.stringify({ prefixes: [fileName] })
+        });
+      } catch (err) {
+        if (err.status !== 404) throw err;
+      }
+    }
+
+    function rowFromForm(id, fileName) {
+      return {
+        id: id,
+        title: document.getElementById('field-title').value.trim(),
+        artist: document.getElementById('field-artist').value.trim(),
+        year: document.getElementById('field-year').value.trim(),
+        series: document.getElementById('field-series').value.trim(),
+        file: fileName,
+        description: document.getElementById('field-desc').value.trim(),
+        selected: document.getElementById('field-selected').checked
+      };
+    }
+
+    function openEditor(id) {
+      if (!session) {
+        document.getElementById('auth').showModal();
+        return;
+      }
+      editingId = id || null;
+      const work = id ? works.find(function (item) { return item.id === id; }) : null;
+      document.getElementById('editor-title').textContent = work ? 'Edit painting' : 'Add a painting';
+      document.getElementById('field-title').value = work ? work.title : '';
+      document.getElementById('field-artist').value = work ? work.artist : 'Drashti';
+      document.getElementById('field-year').value = work ? work.year : '';
+      document.getElementById('field-series').value = work ? work.series : '';
+      document.getElementById('field-desc').value = work ? work.desc : '';
+      document.getElementById('field-selected').checked = work ? !!work.selected : false;
+      document.getElementById('field-file').value = '';
+      document.getElementById('field-file').required = !work;
+      document.getElementById('file-note').textContent = work ? 'Leave the image empty to keep the current file.' : 'The image is stored in the Supabase paintings bucket.';
+      document.getElementById('editor-error').textContent = '';
+      document.getElementById('editor').showModal();
+    }
+
+    async function removeWork(id) {
+      if (!session) {
+        document.getElementById('auth').showModal();
+        return;
+      }
+      const work = works.find(function (item) { return item.id === id; });
+      if (!work) return;
+      if (!confirm('Remove “' + work.title + '” from the portfolio and delete its stored image?')) return;
+      const status = document.getElementById('save-status');
+      status.textContent = 'Removing…';
+      try {
+        await supabaseFetch('/rest/v1/paintings?id=eq.' + encodeURIComponent(work.id), { method: 'DELETE', auth: true });
+        await deleteImage(work.file);
+        status.textContent = 'Removed.';
+        await loadFromSupabase();
+      } catch (err) {
+        status.textContent = err.message;
+      }
+    }
+
+    async function onEditorSubmit(event) {
+      event.preventDefault();
+      const error = document.getElementById('editor-error');
+      const saveButton = document.getElementById('editor-save');
+      error.textContent = '';
+      const title = document.getElementById('field-title').value.trim();
+      const artist = document.getElementById('field-artist').value.trim();
+      const series = document.getElementById('field-series').value.trim();
+      if (!title || !artist || !series) {
+        error.textContent = 'Title, artist, and series are required.';
+        return;
+      }
+      const existing = editingId ? works.find(function (item) { return item.id === editingId; }) : null;
+      const fileInput = document.getElementById('field-file');
+      const image = fileInput.files && fileInput.files[0];
+      if (!existing && !image) {
+        error.textContent = 'Choose an image.';
+        return;
+      }
+      saveButton.disabled = true;
+      try {
+        let fileName = existing ? existing.file : '';
+        if (image) {
+          fileName = safeImageName(image.name);
+          await uploadImage(image, fileName);
+        }
+        const row = rowFromForm(existing ? existing.id : newId(title), fileName);
+        if (existing) {
+          await supabaseFetch('/rest/v1/paintings?id=eq.' + encodeURIComponent(existing.id), {
+            method: 'PATCH',
+            auth: true,
+            json: true,
+            prefer: 'return=minimal',
+            body: JSON.stringify(row)
+          });
+          if (image && existing.file !== fileName) await deleteImage(existing.file);
+        } else {
+          await supabaseFetch('/rest/v1/paintings', {
+            method: 'POST',
+            auth: true,
+            json: true,
+            prefer: 'return=minimal',
+            body: JSON.stringify(row)
+          });
+        }
+        document.getElementById('editor').close();
+        document.getElementById('save-status').textContent = existing ? 'Updated.' : 'Added.';
+        await loadFromSupabase();
+      } catch (err) {
+        error.textContent = err.message;
+      } finally {
+        saveButton.disabled = false;
+      }
+    }
+
+    async function loadFromSupabase() {
+      const url = (window.SUPABASE_URL || '').trim();
+      const key = (window.SUPABASE_ANON_KEY || '').trim();
+      if (!url || !key) return false;
+      const response = await fetch(url.replace(/\/$/, '') + '/rest/v1/paintings?select=*', {
+        headers: {
+          apikey: key,
+          Authorization: 'Bearer ' + key
+        }
+      });
+      if (!response.ok) return false;
+      const rows = await response.json();
+      if (!Array.isArray(rows) || !rows.length) return false;
+      works = rows.map(function (row) {
+        return {
+          id: row.id,
+          title: row.title,
+          artist: row.artist,
+          year: row.year || '',
+          series: row.series,
+          file: row.file,
+          desc: row.description || '',
+          selected: !!row.selected
+        };
+      });
+      renderPage();
+      return true;
+    }
+
     async function loadCatalog() {
+      try {
+        if (await loadFromSupabase()) return;
+      } catch (err) {
+        /* fall back to the file shipped with the site */
+      }
       const urls = [
         'portfolio-data.json',
         'https://raw.githubusercontent.com/AryanPatel2918/patootie/main/portfolio-data.json'
@@ -501,6 +878,42 @@
       profile.statement = document.getElementById('statement').textContent;
       renderPage();
     }
+
+    document.getElementById('manage').addEventListener('click', function () {
+      if (!supabaseBase() || !anonKey()) {
+        document.getElementById('save-status').textContent = 'Add the Supabase URL and anon key in supabase-config.js first.';
+        return;
+      }
+      if (session) openEditor(null);
+      else document.getElementById('auth').showModal();
+    });
+    document.getElementById('auth-cancel').addEventListener('click', function () {
+      document.getElementById('auth').close();
+    });
+    document.getElementById('editor-cancel').addEventListener('click', function () {
+      document.getElementById('editor').close();
+    });
+    document.getElementById('sign-in').addEventListener('click', async function () {
+      const error = document.getElementById('auth-error');
+      error.textContent = '';
+      try {
+        await signIn(document.getElementById('auth-email').value.trim(), document.getElementById('auth-password').value);
+        document.getElementById('auth-password').value = '';
+        document.getElementById('auth').close();
+        document.getElementById('manage').textContent = 'Add painting';
+        renderPage();
+      } catch (err) {
+        session = null;
+        error.textContent = err.message;
+      }
+    });
+    document.getElementById('sign-out').addEventListener('click', function () {
+      session = null;
+      document.getElementById('manage').textContent = 'Manage';
+      document.getElementById('editor').close();
+      renderPage();
+    });
+    document.getElementById('editor-form').addEventListener('submit', onEditorSubmit);
 
     document.querySelector('.hero-piece').addEventListener('click', function () {
       openWork(document.querySelector('.hero-piece').dataset.id || 'macaw');
